@@ -1,0 +1,2190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InternMatch — Project Documentation (Spiral Binding Edition)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f9f5;
+      --primary: #123528;
+      --signal: #c7f14c;
+      --ink: #11221b;
+      --muted: #576b62;
+      --accent: #e9f0e2;
+      --border: #d5ddd8;
+      --gap: #9f4613;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: #e5eae4;
+      line-height: 1.55;
+      font-size: 11pt;
+    }
+
+    /* Screen toolbar hidden when printing */
+    .print-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    }
+    .print-bar strong { font-family: 'Bricolage Grotesque', sans-serif; font-size: 15px; }
+    .print-bar span { font-size: 13px; opacity: 0.85; }
+    .print-btn {
+      background: var(--signal);
+      color: var(--primary);
+      border: none;
+      border-radius: 999px;
+      padding: 9px 22px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .sheet {
+      width: 210mm;
+      margin: 18px auto;
+      background: #fff;
+      padding: 18mm 16mm 18mm 28mm; /* 28mm left margin for spiral binding */
+      box-shadow: 0 6px 28px rgba(17, 34, 27, 0.14);
+    }
+
+    @page {
+      size: A4;
+      margin: 16mm 14mm 16mm 26mm; /* Extra left margin for spiral punch holes */
+    }
+
+    @media print {
+      body { background: #fff; font-size: 10.5pt; }
+      .print-bar { display: none !important; }
+      .sheet {
+        width: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+      pre { page-break-inside: auto; }
+      tr, .card, .callout { page-break-inside: avoid; }
+    }
+
+    .page-break { page-break-before: always; break-before: page; }
+
+    h1, h2, h3, h4 {
+      font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+      color: var(--primary);
+      margin-top: 0;
+      line-height: 1.2;
+    }
+
+    h2.chapter-title {
+      font-size: 20pt;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    h2.chapter-title .ch-num {
+      font-size: 10pt;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      background: var(--primary);
+      color: var(--signal);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    h3 { font-size: 13pt; margin-top: 18px; margin-bottom: 6px; }
+    p { margin: 0 0 10px; text-align: justify; }
+    ul, ol { margin: 0 0 12px; padding-left: 20px; }
+    li { margin-bottom: 4px; }
+
+    /* Cover page */
+    .cover {
+      min-height: 252mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      border: 3px solid var(--primary);
+      border-radius: 14px;
+      padding: 20mm 16mm;
+      background: linear-gradient(180deg, #ffffff 0%, #f5f9f2 100%);
+    }
+    .cover-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 auto 14px;
+    }
+    .cover-dot-box {
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      background: var(--primary);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .cover-dot {
+      width: 14px; height: 14px;
+      border-radius: 999px;
+      background: var(--signal);
+    }
+    .cover-brand {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 24pt;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .cover h1 {
+      font-size: 30pt;
+      letter-spacing: -0.02em;
+      margin: 12px 0 8px;
+    }
+    .cover-sub {
+      font-size: 13pt;
+      color: var(--muted);
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    .cover-badge {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--signal);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 10pt;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .cover-meta-box {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+      margin: 18px 0;
+    }
+    .cover-meta-box p { text-align: center; margin: 4px 0; }
+    .placeholder {
+      background: #fff8dc;
+      padding: 0 4px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px;
+      font-size: 9pt;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+    tr:nth-child(even) td { background: #f8faf6; }
+
+    /* Cards & Callouts */
+    .callout {
+      background: var(--accent);
+      border-left: 4px solid var(--primary);
+      padding: 11px 14px;
+      border-radius: 0 8px 8px 0;
+      margin: 12px 0;
+      font-size: 10pt;
+    }
+    .sig-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-top: 56px;
+      text-align: center;
+    }
+    .sig-line {
+      border-top: 1px solid var(--ink);
+      padding-top: 8px;
+      font-size: 10pt;
+    }
+
+    /* Color swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+    .swatch {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 8.5pt;
+      text-align: center;
+    }
+    .swatch-color { height: 34px; }
+    .swatch-label { padding: 5px 4px; background: #fff; }
+
+    /* Code listings */
+    code {
+      font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: #eff3ec;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    pre {
+      background: #f4f7f2;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 6px;
+      padding: 10px 12px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+      font-size: 6.9pt;
+      line-height: 1.42;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0 14px;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; }
+    .code-meta { font-size: 9.5pt; margin-bottom: 3px; text-align: left; }
+    .code-explain {
+      font-size: 9.5pt;
+      background: #f1f8e7;
+      border: 1px solid #d7e7bf;
+      padding: 7px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+
+    /* Diagrams */
+    .diagram-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fbfcf9;
+      margin: 12px 0 16px;
+      text-align: center;
+    }
+    .diagram-caption {
+      font-size: 8.8pt;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: center;
+      font-style: italic;
+    }
+
+    /* TOC */
+    .toc-list { list-style: none; padding: 0; }
+    .toc-list li {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dotted #bfc9c3;
+      padding: 5px 0;
+      font-size: 10.5pt;
+    }
+    .toc-list li.sub { padding-left: 18px; font-size: 9.5pt; color: var(--muted); }
+    .formula-box {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      text-align: center;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 12pt;
+      margin: 12px 0;
+    }
+    .formula-box span { color: var(--signal); }
+    .qa-item { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #edf2eb; }
+    .qa-q { font-weight: 700; color: var(--primary); margin-bottom: 2px; font-size: 9.8pt; text-align: left; }
+    .qa-a { margin: 0; font-size: 9.5pt; text-align: left; }
+  </style>
+</head>
+<body>
+
+  <div class="print-bar">
+    <div>
+      <strong>InternMatch — Spiral Binding Documentation</strong><br/>
+      <span>Tip: Click Print → Save as PDF → Paper: A4, check "Background graphics". Left margin (26mm) is pre-set for spiral punching.</span>
+    </div>
+    <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <div class="sheet">
+
+    <!-- COVER PAGE -->
+    <section class="cover">
+      <div>
+        <div class="cover-logo">
+          <span class="cover-dot-box"><span class="cover-dot"></span></span>
+          <span class="cover-brand">InternMatch</span>
+        </div>
+        <p style="text-align:center;text-transform:uppercase;letter-spacing:0.14em;font-size:9pt;color:var(--muted);margin:0;">
+          Project Report Documentation
+        </p>
+      </div>
+
+      <div>
+        <h1>INTERNMATCH</h1>
+        <p class="cover-sub">
+          Weighted Internship Discovery, Explainable Matching &amp; Application Tracking System
+        </p>
+        <span class="cover-badge">React 18 · Vite · Tailwind CSS · 4-Factor Scoring</span>
+      </div>
+
+      <div>
+        <div class="cover-meta-box">
+          <p><strong>Submitted in partial fulfillment of the requirements for</strong></p>
+          <p><span class="placeholder">[Degree Name, e.g., B.Tech / B.Sc / MCA]</span> in <span class="placeholder">[Department / Branch]</span></p>
+        </div>
+
+        <p style="text-align:center;margin-bottom:14px;">
+          <strong>Submitted By</strong><br/>
+          <span class="placeholder">[Student Name]</span> — Roll No.: <span class="placeholder">[Roll Number]</span>
+        </p>
+
+        <p style="text-align:center;margin-bottom:14px;font-size:9.5pt;">
+          <strong>GitHub Source Code:</strong>
+          <a href="https://github.com/karthikraobalguri-ship-it/intern-match-pro" style="color:var(--primary);font-weight:600;">github.com/karthikraobalguri-ship-it/intern-match-pro</a>
+        </p>
+
+        <p style="text-align:center;margin-bottom:18px;">
+          <strong>Under the Guidance of</strong><br/>
+          <span class="placeholder">[Guide Name]</span>, <span class="placeholder">[Designation]</span>
+        </p>
+
+        <p style="text-align:center;font-weight:600;color:var(--primary);margin:0;">
+          <span class="placeholder">[College / University Name]</span><br/>
+          <span class="placeholder">[City, State]</span> &nbsp;|&nbsp; Academic Year: <span class="placeholder">[2026–2027]</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- CERTIFICATE & DECLARATION -->
+    <section class="page-break">
+      <h2 class="chapter-title">Certificate</h2>
+      <p>
+        This is to certify that the project report entitled <strong>“InternMatch: Weighted Internship Discovery,
+        Explainable Matching &amp; Application Tracking System”</strong> is a bonafide record of the work carried
+        out by <span class="placeholder">[Student Name]</span> (Roll No.: <span class="placeholder">[Roll Number]</span>)
+        under my supervision and guidance during the academic year <span class="placeholder">[2026–2027]</span>,
+        in partial fulfillment of the requirements for the award of the degree of
+        <span class="placeholder">[Degree Name]</span> in <span class="placeholder">[Department Name]</span> at
+        <span class="placeholder">[College / University Name]</span>.
+      </p>
+
+      <div class="sig-grid">
+        <div>
+          <div class="sig-line"><strong>Project Guide</strong><br/><span class="placeholder">[Guide Name]</span></div>
+        </div>
+        <div>
+          <div class="sig-line"><strong>Head of the Department</strong><br/><span class="placeholder">[HOD Name]</span></div>
+        </div>
+      </div>
+
+      <div class="sig-grid" style="margin-top:42px;">
+        <div><div class="sig-line"><strong>External Examiner</strong></div></div>
+        <div><div class="sig-line"><strong>Date</strong></div></div>
+      </div>
+
+      <hr style="margin:36px 0;border:none;border-top:1px solid var(--border);" />
+
+      <h2 class="chapter-title">Declaration</h2>
+      <p>
+        I hereby declare that the project report entitled <strong>“InternMatch: Weighted Internship Discovery,
+        Explainable Matching &amp; Application Tracking System”</strong> submitted to
+        <span class="placeholder">[College / University Name]</span> is a record of original work carried out
+        by me under the guidance of <span class="placeholder">[Guide Name]</span>. This report and codebase
+        have not been submitted previously for the award of any other degree, diploma, or fellowship.
+      </p>
+      <div class="sig-grid" style="margin-top:42px;">
+        <div style="text-align:left;font-size:10pt;">
+          <strong>Place:</strong> <span class="placeholder">[City]</span><br/>
+          <strong>Date:</strong> <span class="placeholder">[Date]</span>
+        </div>
+        <div><div class="sig-line"><strong>Signature of the Student</strong><br/><span class="placeholder">[Student Name]</span></div></div>
+      </div>
+    </section>
+
+    <!-- ABSTRACT & TOC -->
+    <section class="page-break">
+      <h2 class="chapter-title">Acknowledgement</h2>
+      <p>
+        I express sincere gratitude to my project guide, <span class="placeholder">[Guide Name]</span>,
+        for steady guidance, technical feedback, and encouragement throughout the design and development of
+        <strong>InternMatch</strong>. I also thank <span class="placeholder">[HOD Name]</span>, Head of the
+        Department of <span class="placeholder">[Department Name]</span>, and all faculty members of
+        <span class="placeholder">[College / University Name]</span> for their academic support.
+      </p>
+
+      <h2 class="chapter-title" style="margin-top:26px;">Abstract</h2>
+      <p>
+        Students frequently struggle to identify internships that match their actual skills and background because
+        conventional job portals present unranked listings and opaque keyword results without explaining the fit.
+        <strong>InternMatch</strong> solves this challenge by pairing curated internship discovery with a
+        transparent, deterministic <strong>four-factor weighted matching engine</strong> and an integrated
+        application tracker.
+      </p>
+      <p>
+        Developed with <strong>React 18</strong>, <strong>Vite</strong>, <strong>Tailwind CSS</strong>,
+        <strong>React Router v6</strong>, and <strong>Lucide Icons</strong>, InternMatch scores every internship
+        from 0% to 100% using fixed, explainable weights: <strong>Skills (50%)</strong>,
+        <strong>Education (20%)</strong>, <strong>Interests (20%)</strong>, and <strong>Location (10%)</strong>.
+        Optional fields — <strong>Experience, Projects, and Certifications</strong> — serve purely as deterministic
+        tie-breakers between equally scored roles. The platform includes authentication gating, live multi-criteria
+        search and 5-way filtering across 14 curated roles, matched versus missing skill feedback, bookmarking,
+        and auto-recorded application tracking persisted locally via <code>localStorage</code>.
+      </p>
+
+      <h2 class="chapter-title" style="margin-top:26px;">Table of Contents</h2>
+      <ul class="toc-list">
+        <li><span>Chapter 1 — Introduction &amp; Objectives</span><span>Section 1</span></li>
+        <li><span>Chapter 2 — Existing vs. Proposed System</span><span>Section 2</span></li>
+        <li><span>Chapter 3 — System Requirements &amp; Feasibility</span><span>Section 3</span></li>
+        <li><span>Chapter 4 — Architecture, Diagrams &amp; Matching Engine</span><span>Section 4</span></li>
+        <li><span>Chapter 5 — Implementation &amp; Route Map</span><span>Section 5</span></li>
+        <li><span>Chapter 6 — Dataset Specification (All 14 Internships)</span><span>Section 6</span></li>
+        <li><span>Chapter 7 — Testing &amp; Verification</span><span>Section 7</span></li>
+        <li><span>Chapter 8 — Installation, Build &amp; GitHub Upload</span><span>Section 8</span></li>
+        <li><span>Chapter 9 — Conclusion &amp; Future Scope</span><span>Section 9</span></li>
+        <li><span>Appendix A — Verbatim Annotated Source Code</span><span>A.1 – A.8</span></li>
+        <li><span>Appendix B — Stage Presentation &amp; Judges Q&amp;A</span><span>Pitch Guide</span></li>
+      </ul>
+    </section>
+
+    <!-- CHAPTER 1 & 2 -->
+    <section class="page-break">
+      <h2 class="chapter-title"><span class="ch-num">Ch. 1</span> Introduction</h2>
+      <h3>1.1 Problem Statement</h3>
+      <p>Traditional internship portals present long, unranked lists with three major limitations:</p>
+      <ul>
+        <li><strong>Opaque Ranking:</strong> Students rarely know <em>why</em> one listing ranks above another.</li>
+        <li><strong>No Skill-Gap Visibility:</strong> Listings display required skills without highlighting which skills the applicant already possesses versus needs to learn.</li>
+        <li><strong>Fragmented Tracking:</strong> Bookmarks, submitted applications, interview statuses, and notes live scattered across browsers and spreadsheets.</li>
+      </ul>
+      <h3>1.2 Objectives</h3>
+      <ol>
+        <li>Deliver a clean, responsive web application for browsing and filtering internships across 12 domains and 6 locations.</li>
+        <li>Implement a deterministic, explainable 4-factor weighted matching algorithm (<code>Skills 50%</code>, <code>Education 20%</code>, <code>Interests 20%</code>, <code>Location 10%</code>).</li>
+        <li>Provide clear matched vs. missing skill chips on both the Matches list and the Role Detail sidebar.</li>
+        <li>Automatically record an application entry whenever a student clicks <strong>Apply</strong>, supporting status updates and personal notes.</li>
+        <li>Package a standalone, zero-backend React + Vite repository ready for GitHub hosting and instant local demos.</li>
+      </ol>
+
+      <h2 class="chapter-title" style="margin-top:26px;"><span class="ch-num">Ch. 2</span> Existing vs. Proposed System</h2>
+      <table>
+        <thead>
+          <tr><th>Aspect</th><th>Traditional Job Boards</th><th>InternMatch (Proposed)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Scoring Transparency</strong></td><td>Black-box or unranked lists</td><td>Explicit 0–100% split across 4 fixed weights</td></tr>
+          <tr><td><strong>Skill-Gap Feedback</strong></td><td>Manual comparison</td><td>Automatic Matched vs. Skills to build pills</td></tr>
+          <tr><td><strong>Tie-Breaking Policy</strong></td><td>Arbitrary / sponsored</td><td>Deterministic tie-breaker (experience, projects, certs)</td></tr>
+          <tr><td><strong>Application Tracking</strong></td><td>External spreadsheet</td><td>Auto-logged on clicking Apply with status &amp; notes</td></tr>
+          <tr><td><strong>Interface Focus</strong></td><td>Cluttered ads and modals</td><td>Minimalist forest-green &amp; sage editorial UI</td></tr>
+          <tr><td><strong>Portability</strong></td><td>Cloud/vendor-locked</td><td>Standalone React + Vite SPA runnable offline</td></tr>
+        </tbody>
+      </table>
+
+      <h2 class="chapter-title" style="margin-top:26px;"><span class="ch-num">Ch. 3</span> System Requirements</h2>
+      <table>
+        <thead>
+          <tr><th>Category</th><th>Specification</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Hardware</strong></td><td>Dual-core 2.0 GHz+, 4 GB RAM (8 GB recommended), 500 MB free storage, ≥ 360px mobile to desktop displays</td></tr>
+          <tr><td><strong>Software / Runtime</strong></td><td>Windows / macOS / Linux · Node.js v18+ (verified v24.22.1) · npm v9+ (verified v11.19.1)</td></tr>
+          <tr><td><strong>Frontend Stack</strong></td><td>React <code>18.3.1</code> · React Router DOM <code>6.28.0</code> · Vite <code>6.0.5</code> · Tailwind CSS <code>3.4.16</code> · Lucide React <code>0.469.0</code></td></tr>
+          <tr><td><strong>Persistence</strong></td><td>Browser <code>localStorage</code> (<code>internmatch_state_v1</code>) — zero external DB required</td></tr>
+          <tr><td><strong>Version Control</strong></td><td>Git &amp; GitHub (repository excludes <code>node_modules/</code> and <code>dist/</code> via <code>.gitignore</code>)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- CHAPTER 4 -->
+    <section class="page-break">
+      <h2 class="chapter-title"><span class="ch-num">Ch. 4</span> Architecture &amp; Matching Engine</h2>
+
+      <h3>4.1 System Architecture Diagram</h3>
+      <div class="diagram-box">
+        <svg viewBox="0 0 700 220" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Instrument Sans, sans-serif">
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#123528" />
+            </marker>
+          </defs>
+          <!-- Top Layer -->
+          <rect x="20" y="16" width="150" height="44" rx="10" fill="#123528" />
+          <text x="95" y="42" text-anchor="middle" fill="#c7f14c" font-size="12" font-weight="700">Student Browser</text>
+
+          <rect x="220" y="16" width="190" height="44" rx="10" fill="#e9f0e2" stroke="#123528" stroke-width="1.5" />
+          <text x="315" y="36" text-anchor="middle" fill="#123528" font-size="11" font-weight="700">React Router v6 (App.jsx)</text>
+          <text x="315" y="51" text-anchor="middle" fill="#576b62" font-size="9.5">10 routes · ProtectedRoute</text>
+
+          <rect x="460" y="16" width="220" height="44" rx="10" fill="#e9f0e2" stroke="#123528" stroke-width="1.5" />
+          <text x="570" y="36" text-anchor="middle" fill="#123528" font-size="11" font-weight="700">Layout Shell (Layout.jsx)</text>
+          <text x="570" y="51" text-anchor="middle" fill="#576b62" font-size="9.5">Sticky header · 6 Nav pills · Sign out</text>
+
+          <line x1="170" y1="38" x2="218" y2="38" stroke="#123528" stroke-width="1.8" marker-end="url(#arrow)" />
+          <line x1="410" y1="38" x2="458" y2="38" stroke="#123528" stroke-width="1.8" marker-end="url(#arrow)" />
+
+          <!-- Pages Layer -->
+          <rect x="20" y="92" width="660" height="44" rx="10" fill="#ffffff" stroke="#123528" stroke-width="1.2" stroke-dasharray="4 3" />
+          <text x="350" y="109" text-anchor="middle" fill="#576b62" font-size="9" font-weight="700">PAGE MODULES (src/pages/)</text>
+          <text x="350" y="126" text-anchor="middle" fill="#123528" font-size="10.2" font-weight="600">
+            Dashboard  ·  Internships  ·  Role Detail  ·  Matches  ·  Applications  ·  Saved  ·  Profile  ·  Auth
+          </text>
+
+          <line x1="570" y1="60" x2="570" y2="90" stroke="#123528" stroke-width="1.8" marker-end="url(#arrow)" />
+
+          <!-- Core Logic & Storage Layer -->
+          <rect x="20" y="164" width="205" height="46" rx="10" fill="#f1f8e7" stroke="#123528" stroke-width="1.5" />
+          <text x="122" y="185" text-anchor="middle" fill="#123528" font-size="11" font-weight="700">AppContext.jsx</text>
+          <text x="122" y="200" text-anchor="middle" fill="#576b62" font-size="9.5">User · Profile · Saved · Applications</text>
+
+          <rect x="247" y="164" width="205" height="46" rx="10" fill="#123528" />
+          <text x="350" y="185" text-anchor="middle" fill="#c7f14c" font-size="11" font-weight="700">Matching Engine (matching.js)</text>
+          <text x="350" y="200" text-anchor="middle" fill="#e9f0e2" font-size="9.5">50% Skills · 20% Edu · 20% Int · 10% Loc</text>
+
+          <rect x="475" y="164" width="205" height="46" rx="10" fill="#f1f8e7" stroke="#123528" stroke-width="1.5" />
+          <text x="577" y="185" text-anchor="middle" fill="#123528" font-size="11" font-weight="700">Dataset &amp; Persistence</text>
+          <text x="577" y="200" text-anchor="middle" fill="#576b62" font-size="9.5">14 internships.js + localStorage</text>
+
+          <line x1="122" y1="136" x2="122" y2="162" stroke="#123528" stroke-width="1.6" marker-end="url(#arrow)" />
+          <line x1="350" y1="136" x2="350" y2="162" stroke="#123528" stroke-width="1.6" marker-end="url(#arrow)" />
+          <line x1="577" y1="136" x2="577" y2="162" stroke="#123528" stroke-width="1.6" marker-end="url(#arrow)" />
+        </svg>
+        <div class="diagram-caption">Figure 4.1 — High-level component and data flow architecture of InternMatch.</div>
+      </div>
+
+      <h3>4.2 Weighted Scoring Formula &amp; Weight Distribution</h3>
+      <div class="formula-box">
+        Total Score (0–100) = <span>Skills (50)</span> + <span>Education (20)</span> + <span>Interests (20)</span> + <span>Location (10)</span>
+      </div>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 680 62" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Instrument Sans, sans-serif">
+          <rect x="0" y="6" width="340" height="32" rx="6" fill="#123528" />
+          <text x="170" y="26" text-anchor="middle" fill="#c7f14c" font-size="11" font-weight="700">Skills — 50%</text>
+          <rect x="344" y="6" width="134" height="32" rx="6" fill="#2c6e54" />
+          <text x="411" y="26" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">Education — 20%</text>
+          <rect x="482" y="6" width="132" height="32" rx="6" fill="#56986d" />
+          <text x="548" y="26" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">Interests — 20%</text>
+          <rect x="618" y="6" width="62" height="32" rx="6" fill="#c7f14c" />
+          <text x="649" y="26" text-anchor="middle" fill="#123528" font-size="10" font-weight="700">10%</text>
+          <text x="649" y="54" text-anchor="middle" fill="#576b62" font-size="9">Location</text>
+          <text x="340" y="54" text-anchor="middle" fill="#576b62" font-size="9">Tie-breaker (0% weight): Experience (+2), Projects (up to +3), Certifications (up to +2)</text>
+        </svg>
+        <div class="diagram-caption">Figure 4.2 — Fixed four-factor weighting model used identically across every listing.</div>
+      </div>
+
+      <ul>
+        <li><strong>Skills (50 pts):</strong> <code>round((matched / required) × 50)</code> with normalized case-insensitive exact and substring matching.</li>
+        <li><strong>Education (20 pts):</strong> 12 pts for qualification level (<code>High school</code> &lt; <code>Diploma</code> &lt; <code>Bachelor's</code> &lt; <code>Master's</code> &lt; <code>PhD</code>, or full credit for <code>Any level</code>) + 8 pts for field alignment (full credit for <code>Any field</code>).</li>
+        <li><strong>Interests (20 pts):</strong> 20 pts if preferred domain &amp; interests both hit; 17 pts for preferred domain; 14 pts for interest tag; 4 pts otherwise.</li>
+        <li><strong>Location (10 pts):</strong> 10 pts for preferred city, <code>Anywhere</code>, or <code>Remote</code>; 4 pts for out-of-city Hybrid; 2 pts for out-of-city On-site.</li>
+        <li><strong>Match Labels:</strong> <code>80–100%</code> Strong match · <code>60–79%</code> Good match · <code>40–59%</code> Partial match · <code>0–39%</code> Low match.</li>
+      </ul>
+
+      <h3>4.3 Visual Design System Tokens</h3>
+      <div class="swatch-grid">
+        <div class="swatch"><div class="swatch-color" style="background:#f7f9f5;"></div><div class="swatch-label"><strong>#F7F9F5</strong><br/>Background</div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#123528;"></div><div class="swatch-label"><strong>#123528</strong><br/>Primary</div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#c7f14c;"></div><div class="swatch-label"><strong>#C7F14C</strong><br/>Signal Accent</div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#9f4613;"></div><div class="swatch-label"><strong>#9F4613</strong><br/>Skill Gap</div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#dce3df;"></div><div class="swatch-label"><strong>#DCE3DF</strong><br/>Border</div></div>
+      </div>
+      <p><strong>Typography:</strong> <em>Bricolage Grotesque</em> (display/headings/KPI numbers) paired with <em>Instrument Sans</em> (UI copy, labels, and tables).</p>
+    </section>
+
+    <!-- CHAPTER 5 & 6 -->
+    <section class="page-break">
+      <h2 class="chapter-title"><span class="ch-num">Ch. 5</span> Implementation &amp; Route Map</h2>
+      <table>
+        <thead>
+          <tr><th>Route</th><th>Page File</th><th>Access</th><th>Primary Responsibility</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>/login</code></td><td><code>LoginPage.jsx</code></td><td>Public</td><td>Email/password login + Continue with Google demo button</td></tr>
+          <tr><td><code>/register</code></td><td><code>RegisterPage.jsx</code></td><td>Public</td><td>New student account creation</td></tr>
+          <tr><td><code>/forgot-password</code></td><td><code>ForgotPasswordPage.jsx</code></td><td>Public</td><td>Password reset request confirmation</td></tr>
+          <tr><td><code>/</code></td><td><code>DashboardPage.jsx</code></td><td>Protected</td><td>Onboarding card or KPI summary, top 5 matches &amp; recent apps</td></tr>
+          <tr><td><code>/internships</code></td><td><code>InternshipsPage.jsx</code></td><td>Protected</td><td>Search + 5-way filter directory of all 14 listings</td></tr>
+          <tr><td><code>/internships/:id</code></td><td><code>InternshipDetailPage.jsx</code></td><td>Protected</td><td>2-column role details, Apply CTA &amp; live score breakdown</td></tr>
+          <tr><td><code>/matches</code></td><td><code>MatchesPage.jsx</code></td><td>Protected</td><td>Ranked match cards with minimum-score dropdown</td></tr>
+          <tr><td><code>/applications</code></td><td><code>ApplicationsPage.jsx</code></td><td>Protected</td><td>Editable status selector, notes, external link &amp; delete</td></tr>
+          <tr><td><code>/saved</code></td><td><code>SavedPage.jsx</code></td><td>Protected</td><td>Bookmarked roles list with instant remove toggle</td></tr>
+          <tr><td><code>/profile</code></td><td><code>ProfilePage.jsx</code></td><td>Protected</td><td>9-section weighted form, tag inputs, projects &amp; resume upload</td></tr>
+        </tbody>
+      </table>
+
+      <h2 class="chapter-title" style="margin-top:22px;"><span class="ch-num">Ch. 6</span> Dataset Specification (14 Internships)</h2>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Title</th><th>Company</th><th>Location</th><th>Mode</th><th>Domain</th><th>Edu.</th><th>Required Skills</th></tr>
+        </thead>
+        <tbody>
+          
+    <tr>
+      <td>1</td>
+      <td><strong>Cybersecurity Intern</strong></td>
+      <td>Northline Systems</td>
+      <td>Bengaluru</td>
+      <td>Hybrid</td>
+      <td>Cybersecurity</td>
+      <td>Bachelor's</td>
+      <td>Network Security, Linux, Python, Problem Solving</td>
+    </tr>
+
+    <tr>
+      <td>2</td>
+      <td><strong>Android Developer Intern</strong></td>
+      <td>Sundial Labs</td>
+      <td>Remote</td>
+      <td>Hybrid</td>
+      <td>Mobile Development</td>
+      <td>Bachelor's</td>
+      <td>Kotlin, Java, Android, Git</td>
+    </tr>
+
+    <tr>
+      <td>3</td>
+      <td><strong>HR Intern</strong></td>
+      <td>Peakform Retail Group</td>
+      <td>Mumbai</td>
+      <td>On-site</td>
+      <td>Human Resources</td>
+      <td>Bachelor's</td>
+      <td>Communication, Recruiting, MS Excel, Interpersonal Skills</td>
+    </tr>
+
+    <tr>
+      <td>4</td>
+      <td><strong>Business Operations Intern</strong></td>
+      <td>Bluepine Consulting</td>
+      <td>Pune</td>
+      <td>On-site</td>
+      <td>Business &amp; Operations</td>
+      <td>Bachelor's</td>
+      <td>MS Excel, Data Analysis, Communication, Problem Solving</td>
+    </tr>
+
+    <tr>
+      <td>5</td>
+      <td><strong>Content Marketing Intern</strong></td>
+      <td>Verdant Media</td>
+      <td>Remote</td>
+      <td>Remote</td>
+      <td>Marketing</td>
+      <td>Any level</td>
+      <td>Content Writing, SEO, Social Media, Copywriting</td>
+    </tr>
+
+    <tr>
+      <td>6</td>
+      <td><strong>Graphic Design Intern</strong></td>
+      <td>Studio Kestrel</td>
+      <td>Remote</td>
+      <td>Remote</td>
+      <td>UI/UX Design</td>
+      <td>Bachelor's</td>
+      <td>Figma, Adobe Photoshop, Typography, Branding</td>
+    </tr>
+
+    <tr>
+      <td>7</td>
+      <td><strong>Digital Marketing Intern</strong></td>
+      <td>Example Media</td>
+      <td>Mumbai</td>
+      <td>Remote</td>
+      <td>Marketing</td>
+      <td>Bachelor's</td>
+      <td>SEO, Social Media, Content Writing, Google Analytics, Creativity</td>
+    </tr>
+
+    <tr>
+      <td>8</td>
+      <td><strong>Cloud Operations Intern</strong></td>
+      <td>Example Cloud</td>
+      <td>Chennai</td>
+      <td>Hybrid</td>
+      <td>Cloud &amp; DevOps</td>
+      <td>Diploma</td>
+      <td>Linux, AWS, Docker, Git, Problem Solving</td>
+    </tr>
+
+    <tr>
+      <td>9</td>
+      <td><strong>Finance Intern</strong></td>
+      <td>Example Capital</td>
+      <td>Mumbai</td>
+      <td>On-site</td>
+      <td>Finance</td>
+      <td>Bachelor's</td>
+      <td>Excel, Accounting, Financial Modeling, Attention to Detail</td>
+    </tr>
+
+    <tr>
+      <td>10</td>
+      <td><strong>Python Developer Intern</strong></td>
+      <td>Example Company</td>
+      <td>Hyderabad</td>
+      <td>Remote</td>
+      <td>Software Development</td>
+      <td>Bachelor's</td>
+      <td>Python, SQL, HTML, Django, REST API</td>
+    </tr>
+
+    <tr>
+      <td>11</td>
+      <td><strong>Frontend Developer Intern</strong></td>
+      <td>Example Studio</td>
+      <td>Bengaluru</td>
+      <td>Remote</td>
+      <td>Web Development</td>
+      <td>Bachelor's</td>
+      <td>HTML, CSS, JavaScript, React, Git</td>
+    </tr>
+
+    <tr>
+      <td>12</td>
+      <td><strong>Data Analyst Intern</strong></td>
+      <td>Example Analytics</td>
+      <td>Remote</td>
+      <td>Remote</td>
+      <td>Data Science</td>
+      <td>Bachelor's</td>
+      <td>SQL, Python, Excel, Tableau, Communication</td>
+    </tr>
+
+    <tr>
+      <td>13</td>
+      <td><strong>Machine Learning Intern</strong></td>
+      <td>Example Labs</td>
+      <td>Hyderabad</td>
+      <td>Remote</td>
+      <td>AI &amp; Machine Learning</td>
+      <td>Master's</td>
+      <td>Python, Machine Learning, Pandas, Scikit-learn, Statistics</td>
+    </tr>
+
+    <tr>
+      <td>14</td>
+      <td><strong>UI/UX Design Intern</strong></td>
+      <td>Example Design</td>
+      <td>Pune</td>
+      <td>Remote</td>
+      <td>UI/UX Design</td>
+      <td>Any level</td>
+      <td>Figma, Wireframing, Prototyping, User Research</td>
+    </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- CHAPTER 7, 8 & 9 -->
+    <section class="page-break">
+      <h2 class="chapter-title"><span class="ch-num">Ch. 7</span> Testing &amp; Verification</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Test Scenario</th><th>Expected Outcome</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>TC-01</td><td>Production build (<code>npm.cmd run build</code>)</td><td>1601 modules transformed, 0 errors (<code>dist/</code> built cleanly)</td><td><strong>Pass</strong></td></tr>
+          <tr><td>TC-02</td><td>Unauthenticated visit to <code>/</code></td><td>Redirects cleanly to <code>/login?returnTo=%2F&amp;from_url=%2F</code></td><td><strong>Pass</strong></td></tr>
+          <tr><td>TC-03</td><td>Empty-profile Dashboard &amp; Matches</td><td>Shows “Start with your profile” CTA linking to <code>/profile</code></td><td><strong>Pass</strong></td></tr>
+          <tr><td>TC-04</td><td>Weighted match scoring accuracy</td><td>Skills 50 + Edu 20 + Interests 20 + Location 10 = exact 0–100% total</td><td><strong>Pass</strong></td></tr>
+          <tr><td>TC-05</td><td><code>Any level</code> / <code>Any field</code> handling</td><td>Content Marketing &amp; UI/UX roles grant full education points</td><td><strong>Pass</strong></td></tr>
+          <tr><td>TC-06</td><td>Search &amp; 5-way filtering</td><td>Filters combine with AND logic; Clear filters restores all 14 rows</td><td><strong>Pass</strong></td></tr>
+          <tr><td>TC-07</td><td>Bookmark toggle &amp; Saved sync</td><td>Persists instantly across <code>/internships</code>, <code>/saved</code> &amp; reload</td><td><strong>Pass</strong></td></tr>
+          <tr><td>TC-08</td><td>Apply click auto-tracking</td><td>Opens external employer tab and adds entry in <code>/applications</code></td><td><strong>Pass</strong></td></tr>
+          <tr><td>TC-09</td><td>Application status &amp; inline notes</td><td>Dropdown updates &amp; notes persist in <code>localStorage</code></td><td><strong>Pass</strong></td></tr>
+          <tr><td>TC-10</td><td>Dynamic Projects &amp; Resume upload</td><td>Adds/removes project rows and stores resume metadata chip</td><td><strong>Pass</strong></td></tr>
+        </tbody>
+      </table>
+
+      <h2 class="chapter-title" style="margin-top:22px;"><span class="ch-num">Ch. 8</span> Running Locally &amp; Uploading to GitHub</h2>
+      <div class="callout">
+        <strong>Local Development Commands (Windows PowerShell):</strong><br/>
+        <code>npm.cmd install</code> &nbsp;→&nbsp; <code>npm.cmd run dev</code> &nbsp;→&nbsp; <code>npm.cmd run build</code>
+      </div>
+      <p><strong>Option A — Upload via Git CLI (requires Git for Windows):</strong></p>
+      <pre><code>git init
+git add .
+git commit -m "Initial commit: InternMatch web application"
+git branch -M main
+git remote add origin https://github.com/&lt;your-username&gt;/intern-match-pro.git
+git push -u origin main</code></pre>
+      <p><strong>Option B — Direct Browser Upload (No Git install required):</strong> Create a new repository on GitHub, click <strong>Add file → Upload files</strong>, and upload everything inside <code>intern-match-pro/</code> <em>except</em> <code>node_modules/</code> and <code>dist/</code>.</p>
+
+      <h2 class="chapter-title" style="margin-top:22px;"><span class="ch-num">Ch. 9</span> Conclusion &amp; Future Scope</h2>
+      <p>
+        <strong>InternMatch</strong> delivers an explainable, student-first internship discovery and tracking workflow.
+        By replacing black-box rankings with transparent 50/20/20/10 scoring, highlighting exact skill gaps, and
+        integrating bookmarking with automatic application tracking, students make faster and better-informed career decisions.
+      </p>
+      <ul>
+        <li><strong>Backend &amp; Database:</strong> Connect PostgreSQL/Supabase/Firebase for multi-device sync, hashed auth, and signed cloud resume URLs.</li>
+        <li><strong>Resume Parsing:</strong> Auto-extract technical and soft skills directly from uploaded PDF resumes.</li>
+        <li><strong>Recruiter Portal:</strong> Allow verified companies to publish, edit, and review applications live.</li>
+        <li><strong>Reminders &amp; Analytics:</strong> Add interview deadline alerts and skill-gap trend charts.</li>
+      </ul>
+    </section>
+
+    <!-- APPENDIX A: FULL VERBATIM SOURCE CODE -->
+    <section class="page-break">
+      <h2 class="chapter-title"><span class="ch-num">App. A</span> Annotated Core Source Code</h2>
+      <p style="margin-bottom:14px;">
+        Every listing below is embedded verbatim from the live project repository so reviewers and judges can inspect
+        and verify the exact implementation directly from the bound document.
+      </p>
+      
+    <div class="code-section">
+      <h3>A.1 <code>src/utils/matching.js</code></h3>
+      <p class="code-meta"><strong>Purpose:</strong> Core 4-Factor Weighted Matching Engine &amp; Tie-Breaker Logic</p>
+      <p class="code-explain"><strong>How to explain to judges:</strong> Computes a transparent 0–100% fit score across Skills (50%), Education (20%), Interests (20%), and Location (10%). Also computes matched/missing skill lists, human-readable reasoning strings, and a separate tie-breaker integer using experience, projects, and certifications.</p>
+      <pre><code>const EDUCATION_RANK = {
+  'High school': 1,
+  Diploma: 2,
+  "Bachelor's": 3,
+  "Master's": 4,
+  PhD: 5,
+};
+
+function normalize(value) {
+  return String(value || '')
+    .trim()
+    .toLowerCase();
+}
+
+function parseList(value) {
+  if (Array.isArray(value)) return value.map((item) =&gt; String(item).trim()).filter(Boolean);
+  return String(value || '')
+    .split(',')
+    .map((item) =&gt; item.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Computes a deterministic, explainable match score (0–100) using the four
+ * weighted factors defined in InternMatch:
+ *  - Skills:    50%
+ *  - Education: 20%
+ *  - Interests: 20%
+ *  - Location:  10%
+ * Experience, projects, and certifications never change the weights;
+ * they act purely as a tie-breaker between equally scored internships.
+ */
+export function computeMatch(profile, internship) {
+  if (!profile) return null;
+
+  const userSkills = [
+    ...parseList(profile.technical_skills),
+    ...parseList(profile.soft_skills),
+  ];
+  const userSkillsNorm = new Set(userSkills.map(normalize));
+
+  const requiredSkills = internship.required_skills || [];
+  const matchedSkills = [];
+  const missingSkills = [];
+
+  for (const skill of requiredSkills) {
+    const key = normalize(skill);
+    const hasMatch =
+      userSkillsNorm.has(key) ||
+      Array.from(userSkillsNorm).some(
+        (u) =&gt; u &amp;&amp; (u.includes(key) || key.includes(u))
+      );
+    if (hasMatch) matchedSkills.push(skill);
+    else missingSkills.push(skill);
+  }
+
+  const skillRatio =
+    requiredSkills.length &gt; 0 ? matchedSkills.length / requiredSkills.length : 1;
+  const skillsScore = Math.round(skillRatio * 50);
+
+  // Education (20 points): 12 pts for level, 8 pts for field of study alignment
+  const userRank = EDUCATION_RANK[profile.education_level] || 0;
+  const isAnyLevel = normalize(internship.preferred_education) === 'any level';
+  const reqRank = isAnyLevel ? 0 : EDUCATION_RANK[internship.preferred_education] || 0;
+  let eduPoints = 0;
+  let educationReason = '';
+
+  if (isAnyLevel) {
+    eduPoints += 12;
+    educationReason = 'Open to any qualification level';
+  } else if (userRank === 0) {
+    educationReason = 'Add your qualification to score education alignment.';
+  } else if (reqRank === 0 || userRank &gt;= reqRank) {
+    eduPoints += 12;
+    educationReason = `Meets ${internship.preferred_education || 'preferred'} education level`;
+  } else {
+    eduPoints += Math.max(4, Math.round((userRank / reqRank) * 10));
+    educationReason = `Below preferred ${internship.preferred_education} level`;
+  }
+
+  const courseNorm = normalize(profile.course);
+  const isAnyField = normalize(internship.preferred_field) === 'any field';
+  const preferredFields = isAnyField
+    ? []
+    : parseList(internship.preferred_field).map(normalize);
+  const fieldMatch =
+    !isAnyField &amp;&amp;
+    courseNorm &amp;&amp;
+    preferredFields.some(
+      (field) =&gt;
+        field.includes(courseNorm) ||
+        courseNorm.includes(field) ||
+        field
+          .split(/[\s,]+/)
+          .filter((w) =&gt; w.length &gt; 3 &amp;&amp; w !== 'or')
+          .some((word) =&gt; courseNorm.includes(word))
+    );
+
+  if (isAnyField) {
+    eduPoints += 8;
+    educationReason += ' and open to any field of study.';
+  } else if (fieldMatch) {
+    eduPoints += 8;
+    educationReason += ` and aligns with ${internship.preferred_field}.`;
+  } else if (courseNorm &amp;&amp; preferredFields.length &gt; 0) {
+    eduPoints += 2;
+    educationReason += `; preferred field is ${internship.preferred_field}.`;
+  } else if (preferredFields.length === 0) {
+    eduPoints += 8;
+  }
+  const educationScore = Math.min(20, eduPoints);
+
+  // Interests (20 points): preferred domain + areas of interest
+  const preferredDomainNorm = normalize(profile.preferred_domain);
+  const internshipDomainNorm = normalize(internship.domain);
+  const interestsNorm = parseList(profile.interests).map(normalize);
+
+  let interestsScore = 0;
+  let interestsReason = '';
+
+  const domainExact =
+    preferredDomainNorm &amp;&amp; preferredDomainNorm === internshipDomainNorm;
+  const interestHit = interestsNorm.some(
+    (item) =&gt;
+      item === internshipDomainNorm ||
+      internshipDomainNorm.includes(item) ||
+      item.includes(internshipDomainNorm)
+  );
+
+  if (domainExact &amp;&amp; interestHit) {
+    interestsScore = 20;
+    interestsReason = `Matches both your preferred domain and interests (${internship.domain}).`;
+  } else if (domainExact) {
+    interestsScore = 17;
+    interestsReason = `Matches your preferred domain (${internship.domain}).`;
+  } else if (interestHit) {
+    interestsScore = 14;
+    interestsReason = `Matches one of your listed interests (${internship.domain}).`;
+  } else if (!preferredDomainNorm &amp;&amp; interestsNorm.length === 0) {
+    interestsReason = 'Add your preferred domain or interests to score this factor.';
+  } else {
+    interestsScore = 4;
+    interestsReason = `Different from your preferred domain (${profile.preferred_domain || 'unset'}).`;
+  }
+
+  // Location (10 points)
+  const prefLocations = parseList(profile.preferred_location).map(normalize);
+  const internshipLocationNorm = normalize(internship.location);
+  const isRemote =
+    internshipLocationNorm === 'remote' || normalize(internship.type) === 'remote';
+  const wantsAnywhere = prefLocations.some((l) =&gt;
+    ['anywhere', 'any', 'all'].includes(l)
+  );
+  const locationHit = prefLocations.some(
+    (l) =&gt; l === internshipLocationNorm || internshipLocationNorm.includes(l)
+  );
+
+  let locationScore = 0;
+  let locationReason = '';
+
+  if (prefLocations.length === 0) {
+    locationScore = isRemote ? 8 : 5;
+    locationReason = isRemote
+      ? 'Remote role — accessible from anywhere.'
+      : 'Add a preferred location to refine this score.';
+  } else if (wantsAnywhere || locationHit) {
+    locationScore = 10;
+    locationReason = wantsAnywhere
+      ? 'Matches your "Anywhere" location preference.'
+      : `Matches your preferred location (${internship.location}).`;
+  } else if (isRemote) {
+    locationScore = 10;
+    locationReason = 'Remote role — no relocation required.';
+  } else if (normalize(internship.type) === 'hybrid') {
+    locationScore = 4;
+    locationReason = `Hybrid role in ${internship.location}, outside your preferred city.`;
+  } else {
+    locationScore = 2;
+    locationReason = `On-site in ${internship.location}, outside your preferred city.`;
+  }
+
+  const total = Math.min(100, skillsScore + educationScore + interestsScore + locationScore);
+
+  // Tie-breaker score (never changes displayed total weights)
+  const tieBreaker =
+    (String(profile.experience || '').trim().length &gt; 0 ? 2 : 0) +
+    (Array.isArray(profile.projects) ? Math.min(3, profile.projects.length) : 0) +
+    Math.min(2, parseList(profile.certifications).length);
+
+  const label =
+    total &gt;= 80
+      ? 'Strong match'
+      : total &gt;= 60
+      ? 'Good match'
+      : total &gt;= 40
+      ? 'Partial match'
+      : 'Low match';
+
+  return {
+    total,
+    tieBreaker,
+    label,
+    matchedSkills,
+    missingSkills,
+    factors: [
+      {
+        key: 'skills',
+        label: 'Skills',
+        weight: 50,
+        score: skillsScore,
+        max: 50,
+        detail:
+          requiredSkills.length === 0
+            ? 'No specific skills required.'
+            : `${matchedSkills.length} of ${requiredSkills.length} required skills matched${
+                matchedSkills.length ? `: ${matchedSkills.join(', ')}` : ''
+              }.`,
+      },
+      {
+        key: 'education',
+        label: 'Education',
+        weight: 20,
+        score: educationScore,
+        max: 20,
+        detail: educationReason,
+      },
+      {
+        key: 'interests',
+        label: 'Interests',
+        weight: 20,
+        score: interestsScore,
+        max: 20,
+        detail: interestsReason,
+      },
+      {
+        key: 'location',
+        label: 'Location',
+        weight: 10,
+        score: locationScore,
+        max: 10,
+        detail: locationReason,
+      },
+    ],
+  };
+}
+
+export function isProfileCreated(profile) {
+  if (!profile) return false;
+  return Boolean(
+    profile.completed ||
+      (profile.education_level &amp;&amp; profile.education_level.trim()) ||
+      (Array.isArray(profile.technical_skills) &amp;&amp; profile.technical_skills.length &gt; 0) ||
+      (Array.isArray(profile.soft_skills) &amp;&amp; profile.soft_skills.length &gt; 0) ||
+      (profile.preferred_domain &amp;&amp; profile.preferred_domain.trim()) ||
+      (Array.isArray(profile.interests) &amp;&amp; profile.interests.length &gt; 0) ||
+      (profile.preferred_location &amp;&amp; profile.preferred_location.trim())
+  );
+}
+
+export function calculateProfileCompleteness(profile) {
+  if (!profile) return 0;
+  const checks = [
+    Boolean(profile.name?.trim()),
+    Boolean(profile.email?.trim()),
+    Boolean(profile.education_level?.trim()),
+    Boolean(profile.course?.trim()),
+    Array.isArray(profile.technical_skills) &amp;&amp; profile.technical_skills.length &gt; 0,
+    Array.isArray(profile.soft_skills) &amp;&amp; profile.soft_skills.length &gt; 0,
+    Boolean(profile.preferred_domain?.trim()),
+    Array.isArray(profile.interests) &amp;&amp; profile.interests.length &gt; 0,
+    Boolean(profile.preferred_location?.trim()),
+    Boolean(profile.resume?.name),
+  ];
+  const filled = checks.filter(Boolean).length;
+  return Math.round((filled / checks.length) * 100);
+}
+</code></pre>
+    </div>
+
+    <div class="code-section page-break">
+      <h3>A.2 <code>src/context/AppContext.jsx</code></h3>
+      <p class="code-meta"><strong>Purpose:</strong> Centralized State Management &amp; localStorage Persistence</p>
+      <p class="code-explain"><strong>How to explain to judges:</strong> Manages authentication state, student profile, saved bookmarks, and application history inside a single React Context. Every state update persists automatically to localStorage under the key internmatch_state_v1.</p>
+      <pre><code>import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { isProfileCreated } from '@/utils/matching';
+
+const STORAGE_KEY = 'internmatch_state_v1';
+
+const DEFAULT_USER = {
+  id: 'demo-user-1',
+  name: 'Alex Student',
+  email: 'alex.student@example.com',
+};
+
+const defaultState = {
+  user: null,
+  profile: null,
+  savedIds: [],
+  applications: [],
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState;
+    const parsed = JSON.parse(raw);
+    return {
+      user: parsed.user ?? null,
+      profile: parsed.profile ?? null,
+      savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : [],
+      applications: Array.isArray(parsed.applications) ? parsed.applications : [],
+    };
+  } catch {
+    return defaultState;
+  }
+}
+
+const AppContext = createContext(null);
+
+export function AppProvider({ children }) {
+  const [state, setState] = useState(loadState);
+
+  useEffect(() =&gt; {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [state]);
+
+  const login = ({ email, name }) =&gt; {
+    const displayName =
+      name?.trim() ||
+      (email
+        ? email
+            .split('@')[0]
+            .replace(/[._-]+/g, ' ')
+            .replace(/\b\w/g, (c) =&gt; c.toUpperCase())
+        : DEFAULT_USER.name);
+
+    setState((prev) =&gt; ({
+      ...prev,
+      user: {
+        id: 'user-' + Date.now(),
+        name: displayName,
+        email: email?.trim() || DEFAULT_USER.email,
+      },
+    }));
+  };
+
+  const loginWithGoogle = () =&gt; {
+    setState((prev) =&gt; ({
+      ...prev,
+      user: prev.user || DEFAULT_USER,
+    }));
+  };
+
+  const register = ({ name, email }) =&gt; {
+    setState((prev) =&gt; ({
+      ...prev,
+      user: {
+        id: 'user-' + Date.now(),
+        name: name?.trim() || DEFAULT_USER.name,
+        email: email?.trim() || DEFAULT_USER.email,
+      },
+      profile: null,
+    }));
+  };
+
+  const logout = () =&gt; {
+    setState((prev) =&gt; ({
+      ...prev,
+      user: null,
+    }));
+  };
+
+  const saveProfile = (profileData) =&gt; {
+    setState((prev) =&gt; ({
+      ...prev,
+      user: prev.user
+        ? {
+            ...prev.user,
+            name: profileData.name?.trim() || prev.user.name,
+            email: profileData.email?.trim() || prev.user.email,
+          }
+        : prev.user,
+      profile: {
+        ...profileData,
+        completed: true,
+        updatedAt: new Date().toISOString(),
+      },
+    }));
+  };
+
+  const toggleSaved = (internshipId) =&gt; {
+    setState((prev) =&gt; {
+      const exists = prev.savedIds.includes(internshipId);
+      return {
+        ...prev,
+        savedIds: exists
+          ? prev.savedIds.filter((id) =&gt; id !== internshipId)
+          : [internshipId, ...prev.savedIds],
+      };
+    });
+  };
+
+  const recordApplication = (internship) =&gt; {
+    setState((prev) =&gt; {
+      const already = prev.applications.find((a) =&gt; a.internshipId === internship.id);
+      if (already) return prev;
+      return {
+        ...prev,
+        applications: [
+          {
+            id: 'app-' + Date.now(),
+            internshipId: internship.id,
+            status: 'Applied',
+            appliedAt: new Date().toISOString(),
+            notes: '',
+          },
+          ...prev.applications,
+        ],
+      };
+    });
+  };
+
+  const updateApplicationStatus = (internshipId, status) =&gt; {
+    setState((prev) =&gt; ({
+      ...prev,
+      applications: prev.applications.map((app) =&gt;
+        app.internshipId === internshipId ? { ...app, status } : app
+      ),
+    }));
+  };
+
+  const updateApplicationNotes = (internshipId, notes) =&gt; {
+    setState((prev) =&gt; ({
+      ...prev,
+      applications: prev.applications.map((app) =&gt;
+        app.internshipId === internshipId ? { ...app, notes } : app
+      ),
+    }));
+  };
+
+  const removeApplication = (internshipId) =&gt; {
+    setState((prev) =&gt; ({
+      ...prev,
+      applications: prev.applications.filter((app) =&gt; app.internshipId !== internshipId),
+    }));
+  };
+
+  const hasProfile = useMemo(() =&gt; isProfileCreated(state.profile), [state.profile]);
+
+  const value = {
+    user: state.user,
+    profile: state.profile,
+    hasProfile,
+    savedIds: state.savedIds,
+    applications: state.applications,
+    login,
+    loginWithGoogle,
+    register,
+    logout,
+    saveProfile,
+    toggleSaved,
+    recordApplication,
+    updateApplicationStatus,
+    updateApplicationNotes,
+    removeApplication,
+  };
+
+  return &lt;AppContext.Provider value={value}&gt;{children}&lt;/AppContext.Provider&gt;;
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error('useApp must be used inside AppProvider');
+  return ctx;
+}
+</code></pre>
+    </div>
+
+    <div class="code-section page-break">
+      <h3>A.3 <code>src/App.jsx</code></h3>
+      <p class="code-meta"><strong>Purpose:</strong> Application Router &amp; Protected Route Configuration</p>
+      <p class="code-explain"><strong>How to explain to judges:</strong> Maps all 10 routes using React Router v6. Authentication pages (/login, /register, /forgot-password) are public; all student workspace routes are wrapped inside ProtectedRoute.</p>
+      <pre><code>import React from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import ProtectedRoute from '@/components/ProtectedRoute';
+import LoginPage from '@/pages/LoginPage';
+import RegisterPage from '@/pages/RegisterPage';
+import ForgotPasswordPage from '@/pages/ForgotPasswordPage';
+import DashboardPage from '@/pages/DashboardPage';
+import InternshipsPage from '@/pages/InternshipsPage';
+import InternshipDetailPage from '@/pages/InternshipDetailPage';
+import MatchesPage from '@/pages/MatchesPage';
+import ApplicationsPage from '@/pages/ApplicationsPage';
+import SavedPage from '@/pages/SavedPage';
+import ProfilePage from '@/pages/ProfilePage';
+
+export default function App() {
+  return (
+    &lt;Routes&gt;
+      &lt;Route path="/login" element={&lt;LoginPage /&gt;} /&gt;
+      &lt;Route path="/register" element={&lt;RegisterPage /&gt;} /&gt;
+      &lt;Route path="/forgot-password" element={&lt;ForgotPasswordPage /&gt;} /&gt;
+
+      &lt;Route
+        path="/"
+        element={
+          &lt;ProtectedRoute&gt;
+            &lt;DashboardPage /&gt;
+          &lt;/ProtectedRoute&gt;
+        }
+      /&gt;
+      &lt;Route
+        path="/internships"
+        element={
+          &lt;ProtectedRoute&gt;
+            &lt;InternshipsPage /&gt;
+          &lt;/ProtectedRoute&gt;
+        }
+      /&gt;
+      &lt;Route
+        path="/internships/:id"
+        element={
+          &lt;ProtectedRoute&gt;
+            &lt;InternshipDetailPage /&gt;
+          &lt;/ProtectedRoute&gt;
+        }
+      /&gt;
+      &lt;Route
+        path="/matches"
+        element={
+          &lt;ProtectedRoute&gt;
+            &lt;MatchesPage /&gt;
+          &lt;/ProtectedRoute&gt;
+        }
+      /&gt;
+      &lt;Route
+        path="/applications"
+        element={
+          &lt;ProtectedRoute&gt;
+            &lt;ApplicationsPage /&gt;
+          &lt;/ProtectedRoute&gt;
+        }
+      /&gt;
+      &lt;Route
+        path="/saved"
+        element={
+          &lt;ProtectedRoute&gt;
+            &lt;SavedPage /&gt;
+          &lt;/ProtectedRoute&gt;
+        }
+      /&gt;
+      &lt;Route
+        path="/profile"
+        element={
+          &lt;ProtectedRoute&gt;
+            &lt;ProfilePage /&gt;
+          &lt;/ProtectedRoute&gt;
+        }
+      /&gt;
+      &lt;Route path="*" element={&lt;Navigate to="/" replace /&gt;} /&gt;
+    &lt;/Routes&gt;
+  );
+}
+</code></pre>
+    </div>
+
+    <div class="code-section page-break">
+      <h3>A.4 <code>src/components/ProtectedRoute.jsx</code></h3>
+      <p class="code-meta"><strong>Purpose:</strong> Authentication Route Guard</p>
+      <p class="code-explain"><strong>How to explain to judges:</strong> Intercepts unauthenticated access to private views and redirects to /login while preserving the intended destination via returnTo and from_url query parameters.</p>
+      <pre><code>import React from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
+import { useApp } from '@/context/AppContext';
+
+export default function ProtectedRoute({ children }) {
+  const { user } = useApp();
+  const location = useLocation();
+
+  if (!user) {
+    const returnTo = encodeURIComponent(location.pathname + location.search);
+    return &lt;Navigate to={`/login?returnTo=${returnTo}&amp;from_url=${returnTo}`} replace /&gt;;
+  }
+
+  return children;
+}
+</code></pre>
+    </div>
+
+    <div class="code-section page-break">
+      <h3>A.5 <code>src/components/ScoreBadge.jsx</code></h3>
+      <p class="code-meta"><strong>Purpose:</strong> Explainable Score Pill &amp; 4-Factor Breakdown UI</p>
+      <p class="code-explain"><strong>How to explain to judges:</strong> Renders compact color-coded match percentage pills (ScorePill) and full 4-factor progress bars with matched skills and amber "Skills to build" chips (MatchBreakdown).</p>
+      <pre><code>import React from 'react';
+
+export function ScorePill({ score }) {
+  const tone =
+    score &gt;= 80
+      ? 'bg-signal/40 text-primary'
+      : score &gt;= 60
+      ? 'bg-accent text-accent-foreground'
+      : score &gt;= 40
+      ? 'bg-secondary text-secondary-foreground'
+      : 'bg-muted text-muted-foreground';
+
+  return (
+    &lt;span
+      className={`inline-flex shrink-0 items-center rounded-full px-3 py-1 font-heading text-sm font-semibold tabular-nums ${tone}`}
+    &gt;
+      {score}% match
+    &lt;/span&gt;
+  );
+}
+
+export function MatchBreakdown({ match }) {
+  if (!match) return null;
+
+  return (
+    &lt;div className="space-y-5"&gt;
+      &lt;div className="flex items-end justify-between gap-4 border-b pb-5"&gt;
+        &lt;div&gt;
+          &lt;p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground"&gt;
+            Match score
+          &lt;/p&gt;
+          &lt;p className="mt-1 font-heading text-4xl font-semibold tabular-nums tracking-tight text-primary"&gt;
+            {match.total}%
+          &lt;/p&gt;
+        &lt;/div&gt;
+        &lt;span className="rounded-full bg-signal/40 px-3 py-1 text-xs font-semibold text-primary"&gt;
+          {match.label}
+        &lt;/span&gt;
+      &lt;/div&gt;
+
+      &lt;ul className="space-y-4"&gt;
+        {match.factors.map((factor) =&gt; {
+          const pct = factor.max &gt; 0 ? Math.round((factor.score / factor.max) * 100) : 0;
+          return (
+            &lt;li key={factor.key} className="space-y-1.5"&gt;
+              &lt;div className="flex items-baseline justify-between gap-2 text-sm"&gt;
+                &lt;span className="font-medium text-foreground"&gt;
+                  {factor.label}{' '}
+                  &lt;span className="font-normal text-muted-foreground"&gt;
+                    ({factor.weight}%)
+                  &lt;/span&gt;
+                &lt;/span&gt;
+                &lt;span className="font-heading font-semibold tabular-nums text-primary"&gt;
+                  {factor.score}/{factor.max}
+                &lt;/span&gt;
+              &lt;/div&gt;
+              &lt;div className="h-2 w-full overflow-hidden rounded-full bg-secondary"&gt;
+                &lt;div
+                  className="h-full rounded-full bg-primary transition-all duration-300"
+                  style={{ width: `${pct}%` }}
+                /&gt;
+              &lt;/div&gt;
+              &lt;p className="text-xs leading-relaxed text-muted-foreground"&gt;
+                {factor.detail}
+              &lt;/p&gt;
+            &lt;/li&gt;
+          );
+        })}
+      &lt;/ul&gt;
+
+      {(match.matchedSkills.length &gt; 0 || match.missingSkills.length &gt; 0) &amp;&amp; (
+        &lt;div className="space-y-3 border-t pt-4"&gt;
+          {match.matchedSkills.length &gt; 0 &amp;&amp; (
+            &lt;div&gt;
+              &lt;p className="mb-1.5 text-xs font-medium text-foreground"&gt;
+                Matched skills
+              &lt;/p&gt;
+              &lt;div className="flex flex-wrap gap-1.5"&gt;
+                {match.matchedSkills.map((skill) =&gt; (
+                  &lt;span
+                    key={skill}
+                    className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-accent-foreground"
+                  &gt;
+                    {skill}
+                  &lt;/span&gt;
+                ))}
+              &lt;/div&gt;
+            &lt;/div&gt;
+          )}
+
+          {match.missingSkills.length &gt; 0 &amp;&amp; (
+            &lt;div&gt;
+              &lt;p className="mb-1.5 text-xs font-medium text-gap"&gt;Skills to build&lt;/p&gt;
+              &lt;div className="flex flex-wrap gap-1.5"&gt;
+                {match.missingSkills.map((skill) =&gt; (
+                  &lt;span
+                    key={skill}
+                    className="rounded-full bg-gap/10 px-2.5 py-0.5 text-xs font-medium text-gap"
+                  &gt;
+                    {skill}
+                  &lt;/span&gt;
+                ))}
+              &lt;/div&gt;
+            &lt;/div&gt;
+          )}
+        &lt;/div&gt;
+      )}
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+    </div>
+
+    <div class="code-section page-break">
+      <h3>A.6 <code>src/components/TagInput.jsx</code></h3>
+      <p class="code-meta"><strong>Purpose:</strong> Accessible Skill &amp; Interest Chip Input</p>
+      <p class="code-explain"><strong>How to explain to judges:</strong> Combines an HTML5 datalist autocomplete input with keyboard-friendly tag chips (Enter/comma to add, Backspace to remove last tag, click X to delete).</p>
+      <pre><code>import React, { useState } from 'react';
+import { X } from 'lucide-react';
+
+export default function TagInput({
+  id,
+  label,
+  values = [],
+  onChange,
+  options = [],
+  placeholder,
+  helperText,
+}) {
+  const [draft, setDraft] = useState('');
+
+  const addTag = (raw) =&gt; {
+    const cleaned = String(raw || '').trim();
+    if (!cleaned) return;
+    const exists = values.some((v) =&gt; v.toLowerCase() === cleaned.toLowerCase());
+    if (!exists) {
+      onChange([...values, cleaned]);
+    }
+    setDraft('');
+  };
+
+  const handleKeyDown = (e) =&gt; {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      addTag(draft);
+    } else if (e.key === 'Backspace' &amp;&amp; !draft &amp;&amp; values.length &gt; 0) {
+      onChange(values.slice(0, -1));
+    }
+  };
+
+  const removeTag = (target) =&gt; {
+    onChange(values.filter((v) =&gt; v !== target));
+  };
+
+  return (
+    &lt;div className="space-y-2"&gt;
+      &lt;label htmlFor={id} className="block text-sm font-medium text-foreground"&gt;
+        {label}
+      &lt;/label&gt;
+      &lt;input
+        id={id}
+        type="text"
+        list={`${id}-options`}
+        value={draft}
+        onChange={(e) =&gt; setDraft(e.target.value)}
+        onKeyDown={handleKeyDown}
+        onBlur={() =&gt; {
+          if (draft.trim()) addTag(draft);
+        }}
+        placeholder={placeholder}
+        className="h-12 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+      /&gt;
+      &lt;datalist id={`${id}-options`}&gt;
+        {options.map((option) =&gt; (
+          &lt;option key={option} value={option} /&gt;
+        ))}
+      &lt;/datalist&gt;
+
+      {values.length &gt; 0 &amp;&amp; (
+        &lt;ul className="flex flex-wrap gap-2 pt-1"&gt;
+          {values.map((tag) =&gt; (
+            &lt;li
+              key={tag}
+              className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground"
+            &gt;
+              &lt;span&gt;{tag}&lt;/span&gt;
+              &lt;button
+                type="button"
+                onClick={() =&gt; removeTag(tag)}
+                aria-label={`Remove ${tag}`}
+                className="rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground"
+              &gt;
+                &lt;X className="h-3 w-3" /&gt;
+              &lt;/button&gt;
+            &lt;/li&gt;
+          ))}
+        &lt;/ul&gt;
+      )}
+
+      {helperText &amp;&amp; &lt;p className="text-xs text-muted-foreground"&gt;{helperText}&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+    </div>
+
+    <div class="code-section page-break">
+      <h3>A.7 <code>src/pages/InternshipsPage.jsx</code></h3>
+      <p class="code-meta"><strong>Purpose:</strong> Searchable &amp; 5-Filter Internships Directory</p>
+      <p class="code-explain"><strong>How to explain to judges:</strong> Uses React useMemo to filter all 14 listings dynamically by search query, domain, location, required skill, and work mode, then sorts by Best match, Newest, or Highest match.</p>
+      <pre><code>import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Bookmark, ChevronDown, Search } from 'lucide-react';
+import Layout from '@/components/Layout';
+import PageHeader from '@/components/PageHeader';
+import { ScorePill } from '@/components/ScoreBadge';
+import { useApp } from '@/context/AppContext';
+import { INTERNSHIPS } from '@/data/internships';
+import {
+  DOMAINS,
+  FILTER_SKILLS,
+  INTERNSHIP_TYPES,
+  LOCATIONS,
+} from '@/data/profileOptions';
+import { computeMatch } from '@/utils/matching';
+
+function SelectField({ ariaLabel, value, onChange, children }) {
+  return (
+    &lt;div className="relative"&gt;
+      &lt;select
+        aria-label={ariaLabel}
+        value={value}
+        onChange={(e) =&gt; onChange(e.target.value)}
+        className="h-12 w-full appearance-none rounded-md border border-input bg-card pl-3 pr-10 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+      &gt;
+        {children}
+      &lt;/select&gt;
+      &lt;ChevronDown
+        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+        aria-hidden="true"
+      /&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default function InternshipsPage() {
+  const { profile, hasProfile, savedIds, toggleSaved } = useApp();
+
+  const [queryInput, setQueryInput] = useState('');
+  const [query, setQuery] = useState('');
+  const [domain, setDomain] = useState('');
+  const [location, setLocation] = useState('');
+  const [skill, setSkill] = useState('');
+  const [type, setType] = useState('');
+  const [sortBy, setSortBy] = useState('best');
+
+  useEffect(() =&gt; {
+    document.title = 'All internships · InternMatch';
+  }, []);
+
+  const filtered = useMemo(() =&gt; {
+    const q = query.trim().toLowerCase();
+
+    const rows = INTERNSHIPS.filter((item) =&gt; {
+      if (q) {
+        const hay = `${item.title} ${item.company} ${item.domain}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (domain &amp;&amp; item.domain !== domain) return false;
+      if (location &amp;&amp; item.location !== location) return false;
+      if (type &amp;&amp; item.type !== type) return false;
+      if (
+        skill &amp;&amp;
+        !(item.required_skills || []).some(
+          (s) =&gt; s.toLowerCase() === skill.toLowerCase()
+        )
+      ) {
+        return false;
+      }
+      return true;
+    }).map((item) =&gt; ({
+      internship: item,
+      match: hasProfile ? computeMatch(profile, item) : null,
+    }));
+
+    rows.sort((a, b) =&gt; {
+      if (sortBy === 'newest') {
+        return new Date(b.internship.createdAt) - new Date(a.internship.createdAt);
+      }
+      if (sortBy === 'highest' || sortBy === 'best') {
+        if (hasProfile &amp;&amp; a.match &amp;&amp; b.match) {
+          if (b.match.total !== a.match.total) return b.match.total - a.match.total;
+          return b.match.tieBreaker - a.match.tieBreaker;
+        }
+        return a.internship.order - b.internship.order;
+      }
+      return 0;
+    });
+
+    return rows;
+  }, [query, domain, location, skill, type, sortBy, hasProfile, profile]);
+
+  const handleSearchSubmit = (e) =&gt; {
+    e.preventDefault();
+    setQuery(queryInput);
+  };
+
+  const resetFilters = () =&gt; {
+    setQueryInput('');
+    setQuery('');
+    setDomain('');
+    setLocation('');
+    setSkill('');
+    setType('');
+    setSortBy('best');
+  };
+
+  return (
+    &lt;Layout&gt;
+      &lt;PageHeader
+        eyebrow="EXPLORE"
+        title="All internships"
+        subtitle={`${filtered.length} ${
+          filtered.length === 1 ? 'listing' : 'listings'
+        } found — search and filter, whatever your score.`}
+      /&gt;
+
+      &lt;div className="mb-8 space-y-3"&gt;
+        &lt;form role="search" onSubmit={handleSearchSubmit} className="flex gap-2"&gt;
+          &lt;input
+            type="search"
+            maxLength={100}
+            value={queryInput}
+            onChange={(e) =&gt; {
+              setQueryInput(e.target.value);
+              setQuery(e.target.value);
+            }}
+            placeholder="Search by title or company"
+            className="h-12 flex-1 rounded-md border border-input bg-card px-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          /&gt;
+          &lt;button
+            type="submit"
+            aria-label="Search"
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
+          &gt;
+            &lt;Search className="h-4 w-4" strokeWidth={2} /&gt;
+          &lt;/button&gt;
+        &lt;/form&gt;
+
+        &lt;div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"&gt;
+          &lt;SelectField ariaLabel="Domain" value={domain} onChange={setDomain}&gt;
+            &lt;option value=""&gt;All domains&lt;/option&gt;
+            {DOMAINS.map((d) =&gt; (
+              &lt;option key={d} value={d}&gt;
+                {d}
+              &lt;/option&gt;
+            ))}
+          &lt;/SelectField&gt;
+
+          &lt;SelectField ariaLabel="Location" value={location} onChange={setLocation}&gt;
+            &lt;option value=""&gt;All locations&lt;/option&gt;
+            {LOCATIONS.map((loc) =&gt; (
+              &lt;option key={loc} value={loc}&gt;
+                {loc}
+              &lt;/option&gt;
+            ))}
+          &lt;/SelectField&gt;
+
+          &lt;SelectField ariaLabel="Skill" value={skill} onChange={setSkill}&gt;
+            &lt;option value=""&gt;Any skill&lt;/option&gt;
+            {FILTER_SKILLS.map((s) =&gt; (
+              &lt;option key={s} value={s}&gt;
+                {s}
+              &lt;/option&gt;
+            ))}
+          &lt;/SelectField&gt;
+
+          &lt;SelectField ariaLabel="Internship type" value={type} onChange={setType}&gt;
+            &lt;option value=""&gt;Any type&lt;/option&gt;
+            {INTERNSHIP_TYPES.map((t) =&gt; (
+              &lt;option key={t} value={t}&gt;
+                {t}
+              &lt;/option&gt;
+            ))}
+          &lt;/SelectField&gt;
+
+          &lt;SelectField ariaLabel="Sort by" value={sortBy} onChange={setSortBy}&gt;
+            &lt;option value="best"&gt;Best match&lt;/option&gt;
+            &lt;option value="newest"&gt;Newest&lt;/option&gt;
+            &lt;option value="highest"&gt;Highest match&lt;/option&gt;
+          &lt;/SelectField&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      {filtered.length === 0 ? (
+        &lt;section className="rounded-3xl border bg-card px-6 py-14 shadow-soft sm:px-12"&gt;
+          &lt;h2 className="font-heading text-2xl font-semibold tracking-tight"&gt;
+            No internships match those filters
+          &lt;/h2&gt;
+          &lt;p className="mb-6 mt-2 max-w-[60ch] text-muted-foreground"&gt;
+            Try clearing one or more filters or broadening your search query.
+          &lt;/p&gt;
+          &lt;button
+            type="button"
+            onClick={resetFilters}
+            className="inline-flex h-10 items-center justify-center rounded-full bg-primary px-8 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90"
+          &gt;
+            Clear filters
+          &lt;/button&gt;
+        &lt;/section&gt;
+      ) : (
+        &lt;ul className="divide-y overflow-hidden rounded-3xl border bg-card shadow-soft"&gt;
+          {filtered.map(({ internship, match }) =&gt; {
+            const isSaved = savedIds.includes(internship.id);
+            return (
+              &lt;li
+                key={internship.id}
+                className="flex items-center gap-2 pr-3 sm:gap-4 sm:pr-5"
+              &gt;
+                &lt;Link
+                  to={`/internships/${internship.id}`}
+                  className="grid flex-1 grid-cols-[1fr_auto] items-center gap-4 rounded-2xl px-5 py-6 transition-colors hover:bg-accent/60 sm:gap-6 sm:px-8"
+                &gt;
+                  &lt;div className="min-w-0 space-y-1.5"&gt;
+                    &lt;h2 className="font-heading text-lg font-semibold tracking-tight sm:text-xl"&gt;
+                      {internship.title}
+                    &lt;/h2&gt;
+                    &lt;p className="text-sm text-muted-foreground sm:text-base"&gt;
+                      {internship.company} · {internship.location} · {internship.domain}
+                    &lt;/p&gt;
+                    &lt;div className="flex flex-wrap items-center gap-2 pt-1"&gt;
+                      &lt;span className="inline-flex rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground"&gt;
+                        {internship.type}
+                      &lt;/span&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+                  {match &amp;&amp; &lt;ScorePill score={match.total} /&gt;}
+                &lt;/Link&gt;
+
+                &lt;button
+                  type="button"
+                  onClick={() =&gt; toggleSaved(internship.id)}
+                  aria-pressed={isSaved}
+                  aria-label={isSaved ? `Remove ${internship.title} from saved` : `Save ${internship.title}`}
+                  className={[
+                    'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-accent',
+                    isSaved ? 'text-primary' : 'text-muted-foreground',
+                  ].join(' ')}
+                &gt;
+                  &lt;Bookmark
+                    className="h-4 w-4"
+                    strokeWidth={2}
+                    fill={isSaved ? 'currentColor' : 'none'}
+                  /&gt;
+                &lt;/button&gt;
+              &lt;/li&gt;
+            );
+          })}
+        &lt;/ul&gt;
+      )}
+    &lt;/Layout&gt;
+  );
+}
+</code></pre>
+    </div>
+
+    <div class="code-section page-break">
+      <h3>A.8 <code>src/pages/InternshipDetailPage.jsx</code></h3>
+      <p class="code-meta"><strong>Purpose:</strong> Two-Column Role Detail View &amp; Auto-Tracked Apply CTA</p>
+      <p class="code-explain"><strong>How to explain to judges:</strong> Displays role metadata, description, required skills, and a dark forest-green CTA card whose lime Apply button simultaneously opens the employer posting in a new tab and records the application in state.</p>
+      <pre><code>import React, { useEffect, useMemo } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Bookmark,
+  Building2,
+  Check,
+  Clock3,
+  MapPin,
+} from 'lucide-react';
+import Layout from '@/components/Layout';
+import { MatchBreakdown } from '@/components/ScoreBadge';
+import EmptyState from '@/components/EmptyState';
+import { useApp } from '@/context/AppContext';
+import { INTERNSHIPS } from '@/data/internships';
+import { computeMatch } from '@/utils/matching';
+
+export default function InternshipDetailPage() {
+  const { id } = useParams();
+  const { profile, hasProfile, savedIds, toggleSaved, applications, recordApplication } =
+    useApp();
+
+  const internship = useMemo(() =&gt; INTERNSHIPS.find((item) =&gt; item.id === id), [id]);
+
+  useEffect(() =&gt; {
+    document.title = 'Internship details · InternMatch';
+  }, []);
+
+  if (!internship) {
+    return (
+      &lt;Layout&gt;
+        &lt;EmptyState
+          title="Internship not found"
+          description="This listing may have been removed or the link may be invalid."
+          actionLabel="All internships"
+          actionTo="/internships"
+        /&gt;
+      &lt;/Layout&gt;
+    );
+  }
+
+  const isSaved = savedIds.includes(internship.id);
+  const existingApp = applications.find((a) =&gt; a.internshipId === internship.id);
+  const match = hasProfile ? computeMatch(profile, internship) : null;
+
+  const handleApplyClick = () =&gt; {
+    recordApplication(internship);
+  };
+
+  return (
+    &lt;Layout&gt;
+      &lt;div className="mb-8 flex items-center justify-between gap-4"&gt;
+        &lt;Link
+          to="/internships"
+          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        &gt;
+          &lt;ArrowLeft className="h-4 w-4" strokeWidth={2} /&gt;
+          All internships
+        &lt;/Link&gt;
+
+        &lt;button
+          type="button"
+          onClick={() =&gt; toggleSaved(internship.id)}
+          aria-pressed={isSaved}
+          aria-label={isSaved ? `Remove ${internship.title} from saved` : `Save ${internship.title}`}
+          className={[
+            'inline-flex h-11 w-11 items-center justify-center rounded-full border border-border transition-colors hover:bg-accent',
+            isSaved ? 'bg-accent text-primary' : 'bg-card text-muted-foreground',
+          ].join(' ')}
+        &gt;
+          &lt;Bookmark
+            className="h-4 w-4"
+            strokeWidth={2}
+            fill={isSaved ? 'currentColor' : 'none'}
+          /&gt;
+        &lt;/button&gt;
+      &lt;/div&gt;
+
+      &lt;div className="grid items-start gap-10 lg:grid-cols-[1fr_24rem]"&gt;
+        &lt;article&gt;
+          &lt;span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3.5 py-1.5 text-sm font-medium text-secondary-foreground"&gt;
+            &lt;Building2 className="h-4 w-4" strokeWidth={2} /&gt;
+            {internship.company}
+          &lt;/span&gt;
+
+          &lt;h1 className="mt-5 font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl lg:text-5xl"&gt;
+            {internship.title}
+          &lt;/h1&gt;
+
+          &lt;div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-muted-foreground"&gt;
+            &lt;span className="inline-flex items-center gap-1.5 text-sm sm:text-base"&gt;
+              &lt;MapPin className="h-4 w-4" strokeWidth={2} /&gt;
+              {internship.location}
+            &lt;/span&gt;
+            &lt;span className="inline-flex items-center gap-1.5 text-sm sm:text-base"&gt;
+              &lt;Clock3 className="h-4 w-4" strokeWidth={2} /&gt;
+              {internship.type}
+            &lt;/span&gt;
+          &lt;/div&gt;
+
+          &lt;dl className="my-8 grid gap-x-8 gap-y-5 border-y py-6 sm:grid-cols-3"&gt;
+            &lt;div&gt;
+              &lt;dt className="text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground"&gt;
+                Domain
+              &lt;/dt&gt;
+              &lt;dd className="mt-1 font-medium text-foreground"&gt;{internship.domain}&lt;/dd&gt;
+            &lt;/div&gt;
+            &lt;div&gt;
+              &lt;dt className="text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground"&gt;
+                Preferred education
+              &lt;/dt&gt;
+              &lt;dd className="mt-1 font-medium text-foreground"&gt;
+                {internship.preferred_education}
+              &lt;/dd&gt;
+            &lt;/div&gt;
+            &lt;div&gt;
+              &lt;dt className="text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground"&gt;
+                Preferred field
+              &lt;/dt&gt;
+              &lt;dd className="mt-1 font-medium text-foreground"&gt;
+                {internship.preferred_field}
+              &lt;/dd&gt;
+            &lt;/div&gt;
+          &lt;/dl&gt;
+
+          &lt;section className="space-y-3"&gt;
+            &lt;h2 className="font-heading text-xl font-semibold tracking-tight"&gt;
+              About the role
+            &lt;/h2&gt;
+            &lt;p className="max-w-[65ch] text-lg leading-relaxed text-foreground/90"&gt;
+              {internship.description}
+            &lt;/p&gt;
+          &lt;/section&gt;
+
+          &lt;section className="mt-8 space-y-3"&gt;
+            &lt;h2 className="font-heading text-xl font-semibold tracking-tight"&gt;
+              Required skills
+            &lt;/h2&gt;
+            &lt;ul className="flex flex-wrap gap-2"&gt;
+              {internship.required_skills.map((skill) =&gt; (
+                &lt;li
+                  key={skill}
+                  className="rounded-full bg-secondary px-3.5 py-1.5 text-sm font-medium text-secondary-foreground"
+                &gt;
+                  {skill}
+                &lt;/li&gt;
+              ))}
+            &lt;/ul&gt;
+          &lt;/section&gt;
+
+          &lt;section className="mt-10 rounded-3xl bg-primary p-6 text-primary-foreground sm:p-8"&gt;
+            &lt;h2 className="font-heading text-2xl font-semibold tracking-tight"&gt;
+              Ready to apply?
+            &lt;/h2&gt;
+            &lt;p className="mt-2 max-w-[52ch] text-sm text-white/75"&gt;
+              The application opens on the employer&amp;apos;s page in a new tab, and it is added
+              to your tracker so you can follow its status.
+            &lt;/p&gt;
+            &lt;div className="mt-6 flex flex-wrap items-center gap-3"&gt;
+              &lt;a
+                href={internship.apply_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={handleApplyClick}
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-signal px-8 text-sm font-medium text-primary shadow transition-colors hover:bg-signal/90"
+              &gt;
+                Apply
+                &lt;ArrowUpRight className="h-4 w-4" strokeWidth={2} /&gt;
+              &lt;/a&gt;
+
+              {existingApp &amp;&amp; (
+                &lt;span className="inline-flex items-center gap-1.5 text-sm text-white/85"&gt;
+                  &lt;Check className="h-4 w-4 text-signal" /&gt;
+                  Tracked in Applications ({existingApp.status})
+                &lt;/span&gt;
+              )}
+            &lt;/div&gt;
+          &lt;/section&gt;
+        &lt;/article&gt;
+
+        &lt;aside className="surface p-6 sm:p-8 lg:sticky lg:top-28"&gt;
+          {!hasProfile ? (
+            &lt;&gt;
+              &lt;h2 className="font-heading text-xl font-semibold tracking-tight"&gt;
+                See how you match
+              &lt;/h2&gt;
+              &lt;p className="mb-6 mt-2 text-sm text-muted-foreground"&gt;
+                Create your profile to get a score for this internship.
+              &lt;/p&gt;
+              &lt;Link
+                to="/profile"
+                className="inline-flex h-10 items-center justify-center rounded-full bg-primary px-8 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90"
+              &gt;
+                Create your profile
+              &lt;/Link&gt;
+            &lt;/&gt;
+          ) : (
+            &lt;MatchBreakdown match={match} /&gt;
+          )}
+        &lt;/aside&gt;
+      &lt;/div&gt;
+    &lt;/Layout&gt;
+  );
+}
+</code></pre>
+    </div>
+    </section>
+
+    <!-- APPENDIX B: STAGE PRESENTATION & JUDGES Q&A -->
+    <section class="page-break">
+      <h2 class="chapter-title"><span class="ch-num">App. B</span> Stage Pitch &amp; Judges Q&amp;A</h2>
+
+      <h3>B.1 4-Minute Stage Presentation Outline</h3>
+      <ol>
+        <li><strong>Problem Hook (0:00–0:30):</strong> Traditional job boards show unranked listings, hide <em>why</em> a role matches, and scatter tracking across spreadsheets.</li>
+        <li><strong>Solution (0:30–1:15):</strong> InternMatch scores every role deterministically: <strong>Skills 50% · Education 20% · Interests 20% · Location 10%</strong>, using experience/projects/certs strictly as tie-breakers.</li>
+        <li><strong>Live Demo (1:15–2:45):</strong> Sign in → empty Dashboard → fill Profile (<code>Bachelor's CS</code>, <code>Python</code>, <code>Linux</code>, <code>Network Security</code>, <code>Cybersecurity</code>, <code>Bengaluru</code>) → Save → show top match &amp; skill gaps → filter &amp; bookmark → open Detail → click <strong>Apply</strong> → update status to <code>Interview</code>.</li>
+        <li><strong>Architecture (2:45–3:30):</strong> React 18 + Vite + Tailwind CSS + React Router v6 + Context/<code>localStorage</code>.</li>
+        <li><strong>Closing (3:30–4:00):</strong> Highlight transparency, actionable skill-gap learning, and zero-clutter UX.</li>
+      </ol>
+
+      <h3>B.2 Top Judges Questions &amp; Crisp Answers</h3>
+      <div class="qa-item">
+        <p class="qa-q">Q1. Why fixed weighted scoring instead of a black-box AI model?</p>
+        <p class="qa-a">Transparency and trust. Students can see exactly why they earned 72% (e.g., missing Docker and AWS) and act on it. Fixed weights are deterministic, auditable, and free of cold-start bias.</p>
+      </div>
+      <div class="qa-item">
+        <p class="qa-q">Q2. What is the time complexity of the matching engine?</p>
+        <p class="qa-a">O(N × (S<sub>u</sub> + S<sub>r</sub>)), where N is listing count, S<sub>u</sub> is student skills, and S<sub>r</sub> is required skills per role. It executes in under 1 ms for our catalog and scales smoothly to thousands of listings.</p>
+      </div>
+      <div class="qa-item">
+        <p class="qa-q">Q3. How do Experience, Projects, and Certifications affect the score?</p>
+        <p class="qa-a">They never change the 50/20/20/10 weights. They produce a separate tie-breaker integer (Experience +2, up to 3 Projects +1 each, up to 2 Certifications +1 each) used only when two internships tie on total score.</p>
+      </div>
+      <div class="qa-item">
+        <p class="qa-q">Q4. Why localStorage instead of a live database right now?</p>
+        <p class="qa-a">For reliable, zero-latency offline/stage demos without external service failures. Because all persistence is isolated inside <code>AppContext.jsx</code>, the same methods plug directly into PostgreSQL/Supabase/Firebase REST endpoints in production.</p>
+      </div>
+      <div class="qa-item">
+        <p class="qa-q">Q5. How do you prevent unfair scoring for open-degree roles?</p>
+        <p class="qa-a">Roles specifying <code>"Any level"</code> or <code>"Any field"</code> (like Content Marketing Intern and UI/UX Design Intern) receive full education sub-scores automatically in <code>src/utils/matching.js</code>.</p>
+      </div>
+      <div class="qa-item">
+        <p class="qa-q">Q6. How is accessibility handled across the UI?</p>
+        <p class="qa-a">Semantic HTML landmarks, explicit <code>aria-label</code> and <code>aria-pressed</code> states on controls, keyboard-driven chip inputs (Enter/comma/Backspace), high-contrast palette, and responsive layouts down to mobile widths.</p>
+      </div>
+
+      <div class="callout" style="margin-top:20px;">
+        <strong>Spiral Binding Checklist:</strong> Fill highlighted <code>[placeholders]</code> → Open this HTML in Chrome/Edge → Click <strong>Print / Save PDF</strong> → Select <strong>A4</strong>, enable <strong>Background graphics</strong> → Print single-sided on 80 GSM paper with transparent front cover &amp; dark green/black back cover.
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

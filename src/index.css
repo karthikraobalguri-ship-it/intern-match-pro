@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-heading: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --background: 100 22% 97%;
+    --foreground: 158 32% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 158 32% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 158 32% 10%;
+    --primary: 158 48% 14%;
+    --primary-foreground: 90 32% 98%;
+    --secondary: 100 18% 93%;
+    --secondary-foreground: 158 42% 16%;
+    --muted: 100 16% 94%;
+    --muted-foreground: 155 10% 38%;
+    --accent: 96 30% 92%;
+    --accent-foreground: 158 48% 16%;
+    --destructive: 4 66% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --signal: 74 86% 62%;
+    --gap: 24 78% 35%;
+    --border: 140 12% 88%;
+    --input: 140 12% 82%;
+    --ring: 158 48% 26%;
+    --chart-1: 158 48% 24%;
+    --chart-2: 74 72% 46%;
+    --chart-3: 173 52% 38%;
+    --chart-4: 24 78% 52%;
+    --chart-5: 199 62% 42%;
+    --radius: 0.9rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-family: var(--font-body);
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply min-h-screen bg-background text-foreground;
+    font-family: var(--font-body);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+  }
+}
+
+@layer components {
+  .shadow-soft {
+    box-shadow: 0 1px 2px #11221c0a, 0 14px 34px -18px #11221c2e;
+  }
+
+  .surface {
+    background-color: hsl(var(--card));
+    border-width: 1px;
+    border-radius: 1.5rem;
+    box-shadow: 0 1px 2px #11221c0a, 0 14px 34px -18px #11221c2e;
+  }
+
+  .surface-hover {
+    transition-property: transform, box-shadow, border-color, background-color;
+    transition-duration: 0.3s;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .surface-hover:hover {
+    transform: translateY(-0.125rem);
+    box-shadow: 0 2px 4px #11221c0d, 0 28px 52px -24px #11221c47;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@keyframes loading-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.animate-loading-bar {
+  animation: loading-slide 1.1s ease-in-out infinite;
+}
